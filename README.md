@@ -334,7 +334,6 @@ El repositorio sigue un modelo de dos ramas principales:
 
 * **`main`**: Rama de producción y versiones estables probadas y funcionales.
 * **`develop`**: Rama base de integración y desarrollo continuo donde se implementan los features y herramientas.
-* **`richdomain`**: Rama de trabajo del modelo de dominio rico (agregados, Value Objects y módulos verticales) — base del estado actual del código.
 
 ---
 
@@ -364,17 +363,22 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home 
 Con el transporte STDIO, el protocolo MCP usa `stdout` para el intercambio JSON-RPC. El logging se escribe **exclusivamente a archivo** (`notas-mcp-server.log`, vía `logback-spring.xml`) para no corromper el canal.
 
 ### Configuración en Clientes MCP (ej. Claude Desktop / Cursor / Antigravity):
-Agregar en el archivo de configuración de clientes MCP (`claude_desktop_config.json` o similar):
+Agregar en el archivo de configuración de clientes MCP (`mcp_config.json`, `claude_desktop_config.json` o similar). Se recomienda usar la ruta absoluta del binario `java` de JDK 25, `--enable-native-access=ALL-UNNAMED` (para el driver nativo de SQLite sin warnings en `stderr`), y definir `NOTAS_DB_PATH` / `NOTAS_LOG_FILE` para que la base de datos y el log no dependan del directorio de trabajo del cliente:
 
 ```json
 {
   "mcpServers": {
     "notas-mcp-server": {
-      "command": "java",
+      "command": "/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home/bin/java",
       "args": [
+        "--enable-native-access=ALL-UNNAMED",
         "-jar",
-        "/ruta/absoluta/notas-mcp-server/target/notas-mcp-server-1.0.0-SNAPSHOT.jar"
-      ]
+        "/Users/aabg1980/Documents/code/aabg/tools/mcp-servers/notas/target/notas-mcp-server-1.0.0-SNAPSHOT.jar"
+      ],
+      "env": {
+        "NOTAS_DB_PATH": "/Users/aabg1980/Documents/code/aabg/tools/mcp-servers/notas/notas.db",
+        "NOTAS_LOG_FILE": "/Users/aabg1980/Documents/code/aabg/tools/mcp-servers/notas/notas-mcp-server.log"
+      }
     }
   }
 }
@@ -388,7 +392,7 @@ printf '%s\n%s\n%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}' \
   '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
-  | java -jar target/notas-mcp-server-1.0.0-SNAPSHOT.jar
+  | java --enable-native-access=ALL-UNNAMED -jar target/notas-mcp-server-1.0.0-SNAPSHOT.jar
 ```
 
 ---
@@ -403,7 +407,7 @@ printf '%s\n%s\n%s\n' \
 - [x] Verificación end-to-end por protocolo JSON-RPC/STDIO
 - [ ] Desglose analítico de notas por criterio de rúbrica (tabla `grade_rubric_scores`)
 - [x] Pruebas de integración con base de datos real
-- [ ] Publicación de `richdomain` → `develop` → `main`
+- [x] Publicación de `richdomain` → `develop` → `main`
 
 ---
 

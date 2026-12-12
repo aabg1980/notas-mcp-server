@@ -11,7 +11,7 @@ spring:
         type: sync
         stdio: true
   datasource:
-    url: jdbc:sqlite:notas.db
+    url: jdbc:sqlite:${NOTAS_DB_PATH:notas.db}
     driver-class-name: org.sqlite.JDBC
   sql:
     init:
